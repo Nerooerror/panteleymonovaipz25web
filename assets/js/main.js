@@ -55,6 +55,7 @@ let cart = [];
 const container = document.querySelector(".products-grid");
 
 // ФУНКЦІЇ -----------------------------------------------------------------------------------
+
 function updateUI() {
   const cartCounter = document.querySelector(".cart-counter");
   // Практично так само метод reduce для рахунку загальної кількості товарів (включаючи > 1 одного типу)
@@ -89,6 +90,59 @@ function addToCart(product) {
 
   updateUI(); // Викликаємо оновлення екрану
 }
+
+// симуляція сервера через promise
+function fetchProducts() {
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      // Штучно симулюємо успішну відповідь від сервера
+      resolve(products);
+
+      // Можна також симулювати помилку розкоментувавши рядок нижче:
+      // reject(new Error("Не вдалося підключитися до бази даних"));
+    }, 1500); // 1.5 секунди затримки
+  });
+}
+
+async function initShop() {
+  const loader = document.getElementById("loader");
+  const container = document.querySelector(".products-grid");
+
+  // 1. Показуємо спінер (він і так видимий по замовчуванню, але переконаємось)
+  loader.classList.remove("hidden");
+  container.innerHTML = ""; // Очищаємо сітку
+
+  try {
+    // 2. ЧЕКАЄМО 1.5 секунди на "відповідь сервера"
+    const data = await fetchProducts();
+
+    // 3. Сервер відповів (успіх)! Ховаємо спінер
+    loader.classList.add("hidden");
+
+    // 4. Малюємо карточки товарів (як у ПР №9)
+    const htmlString = data 
+      .map(
+        (product) => `
+            <article class="product-card">
+            <img src="${product.image}" alt="${product.title}">
+            <h3>${product.title}</h3>
+            <p class="price">${product.price} грн</p>
+            <button class="btn btn-buy" data-id="${product.id}">Купити</button>
+            </article>
+        `,)
+      .join("");
+
+    container.innerHTML = htmlString;
+  } catch (error) {
+    // Якщо сталася помилка сервера (reject)
+    loader.classList.add("hidden");
+    container.innerHTML = `<p class="error">Помилка: ${error.message}</p>`;
+  }
+}
+
+// Запускаємо наш "двигун"
+initShop();
+
 // -----------------------------------------------------------------------------------
 
 container.addEventListener("click", (event) => {
@@ -105,7 +159,8 @@ container.addEventListener("click", (event) => {
   }});
 
 
-// Використовуємо .map() щоб перетворити масив об'єктів на масив HTML-рядків
+/* СТАРИЙ КОД --------------------
+Використовуємо .map() щоб перетворити масив об'єктів на масив HTML-рядків
 const htmlString = products.map((product) => {
     return `
         <article class="product-card">
@@ -119,5 +174,4 @@ const htmlString = products.map((product) => {
   .join(""); // Об'єднуємо масив рядків в ОДИН великий текст
 
 // Вставляємо згенерований текст на сторінку
-container.innerHTML = htmlString;
-
+container.innerHTML = htmlString; */
