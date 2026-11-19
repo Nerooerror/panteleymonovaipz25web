@@ -54,7 +54,7 @@ let cart = [];
 //обробка
 const container = document.querySelector(".products-grid");
 
-// ФУНКЦІЇ -----------------------------------------------------------------------------------
+// ---------- КОШИК ----------- 
 
 function updateUI() {
   const cartCounter = document.querySelector(".cart-counter");
@@ -67,6 +67,9 @@ function updateUI() {
 
   console.log("Поточний кошик:", cart);
   console.log("Загальна сума:", calculateTotal(), "грн");
+
+  renderCartItems();
+
 }
 
 function calculateTotal() {
@@ -75,6 +78,43 @@ function calculateTotal() {
     0,
   );
 }
+
+function renderCartItems() {
+  const cartContainer = document.getElementById("cartItemsContainer");
+  const cartTotalSum = document.getElementById("cartTotalSum");
+
+  if (!cartContainer) return;
+
+  if (cart.length === 0) {
+    cartContainer.innerHTML = "<p>Кошик порожній.</p>";
+  } else {
+    // ШАБЛОН СПИСКА КОШИК
+    cartContainer.innerHTML = cart
+      .map(
+        (item) => `
+          <div class="cart-item">
+            <img src="${item.image}" alt="${item.title}" width="60">
+            <div>
+              <h4>${item.title}</h4>
+              <p>${item.price} грн</p>
+            </div>
+            <div class="cart-controls">
+              <button class="btn-minus" data-id="${item.id}">-</button>
+              <span>${item.quantity}</span>
+              <button class="btn-plus" data-id="${item.id}">+</button>
+            </div>
+          </div>
+        `
+      )
+      .join("");
+  }
+
+  if (cartTotalSum) {
+    cartTotalSum.textContent = calculateTotal();
+  }
+}
+
+
 
 function addToCart(product) {
   // Перевіряємо (через метод find) чи існує вже такий товар
@@ -104,6 +144,33 @@ function fetchProducts() {
   });
 }
 
+const cartButton = document.querySelector(".btn-cart"); // Ваша кнопка в Header з SVG (ПР №7)
+const cartOverlay = document.getElementById("cartOverlay");
+const closeBtn = document.getElementById("closeCartBtn");
+
+// Функція відкриття
+function openCartModal() {
+  cartOverlay.classList.remove("hidden");
+  renderCartItems(); // Оновлюємо список перед тим як показати
+}
+
+// Функція закриття
+function closeCartModal() {
+  cartOverlay.classList.add("hidden");
+}
+
+// Вішаємо слухачі
+cartButton.addEventListener("click", openCartModal);
+closeBtn.addEventListener("click", closeCartModal);
+
+// Закриття кліком по темному фону (оверлею) повз вікно
+cartOverlay.addEventListener("click", (event) => {
+  if (event.target === cartOverlay) {
+    closeCartModal();
+  }
+});
+
+//------------ LOADER ----------------
 async function initShop() {
   const loader = document.getElementById("loader");
   const container = document.querySelector(".products-grid");
