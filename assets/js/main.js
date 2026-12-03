@@ -1,4 +1,5 @@
 //дані
+/*
 const products = [
   {
     id: 1,
@@ -46,10 +47,40 @@ const products = [
   },
 
   
-];
+];*/
+
+
+
+// Нова функція завантаження:
+async function fetchProducts() {
+  try {
+    // 1. Надсилаємо мережевий GET-запит
+    const response = await fetch(
+      "https://fakestoreapi.com/products?limit=8",
+    );
+
+    // 2. Перевіряємо чи статус відповіді ОК (200-299)
+    if (!response.ok) {
+      throw new Error(`HTTP помилка: ${response.status}`);
+    }
+
+    // 3. Розпаковуємо тіло відповіді з JSON у звичайний масив JavaScript
+    const realProducts = await response.json();
+
+    // Розкоментуйте, щоб побачити масив у консолі:
+    // console.log("Дані з сервера:", realProducts);
+
+    // Повертаємо масив, щоб ним міг скористатися initShop()
+    return realProducts;
+  } catch (error) {
+    console.error("Помилка завантаження товарів:", error.message);
+    // Прокидаємо помилку далі, щоб спінер зник і користувач побачив "Помилка мережі"
+    throw error;
+  }
+}
 
 let cart = [];
-
+let globalStoreProducts = [];
 
 //обробка
 const container = document.querySelector(".products-grid");
@@ -66,7 +97,7 @@ function updateUI() {
   }
 
   console.log("Поточний кошик:", cart);
-  console.log("Загальна сума:", calculateTotal(), "грн");
+  console.log("Загальна сума:", calculateTotal(), "$");
 
   renderCartItems();
 
@@ -131,6 +162,7 @@ function addToCart(product) {
   updateUI(); // Викликаємо оновлення екрану
 }
 
+/*
 // симуляція сервера через promise
 function fetchProducts() {
   return new Promise((resolve, reject) => {
@@ -142,7 +174,8 @@ function fetchProducts() {
       // reject(new Error("Не вдалося підключитися до бази даних"));
     }, 1500); // 1.5 секунди затримки
   });
-}
+}*/
+
 
 const cartButton = document.querySelector(".btn-cart"); // Ваша кнопка в Header з SVG (ПР №7)
 const cartOverlay = document.getElementById("cartOverlay");
@@ -182,6 +215,7 @@ async function initShop() {
   try {
     // 2. ЧЕКАЄМО 1.5 секунди на "відповідь сервера"
     const data = await fetchProducts();
+    globalStoreProducts = data;
 
     // 3. Сервер відповів (успіх)! Ховаємо спінер
     loader.classList.add("hidden");
@@ -193,7 +227,7 @@ async function initShop() {
             <article class="product-card">
             <img src="${product.image}" alt="${product.title}">
             <h3>${product.title}</h3>
-            <p class="price">${product.price} грн</p>
+            <p class="price">$${product.price}</p>
             <button class="btn btn-buy" data-id="${product.id}">Купити</button>
             </article>
         `,)
@@ -219,7 +253,9 @@ container.addEventListener("click", (event) => {
     const productId = Number(event.target.dataset.id);
 
     // 2. Шукаємо весь об'єкт товару в оригінальному масиві `products`
-    const selectedProduct = products.find((p) => p.id === productId);
+    const selectedProduct = globalStoreProducts.find((p) => p.id === productId);
+
+    //const selectedProduct = products.find((p) => p.id === productId);
 
     // 3. Додаємо в Кошик
     addToCart(selectedProduct);
