@@ -1,17 +1,57 @@
-* {
+- {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
+/* Базова світла тема за замовчуванням */
 :root {
-  --primary-color: #2563eb;
-  --primary-hover: #1d4ed8;
-  --accent-color: #f59e0b;
-  --text-dark: #1f2937;
-  --text-light: #6b7280;
-  --bg-color: #ffffff;
-  --font-main: "Inter", sans-serif;
+  --bg-primary: #f8f9fa;
+  --bg-card: #ffffff;
+  --text-main: #212529;
+  --text-muted: #6c757d;
+  --border-color: #dee2e6;
+  --accent-color: #007bff;
+  --modal-bg: rgba(0, 0, 0, 0.6);
+}
+
+/* Перевизначення змінних для темної теми */
+body.dark-theme {
+  --bg-primary: #121212;
+  --bg-card: #1e1e1e;
+  --text-main: #f1f3f5;
+  --text-muted: #adb5bd;
+  --border-color: #343a40;
+  --accent-color: #339af0;
+  --modal-bg: rgba(0, 0, 0, 0.85);
+}
+
+/* Застосування змінних до базових елементів магазину */
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-main);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.product-card,
+.modal-window,
+.favorites-zone {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+}
+
+.btn-theme {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background-color: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
 }
 
 body {
@@ -128,7 +168,6 @@ a:hover {
   position: relative; 
 }
 
-
 .product-footer {
   display: flex;
   justify-content: space-between; 
@@ -157,7 +196,6 @@ a:hover {
   background-color: rgba(245, 158, 11, 0.1); 
   color: var(--accent-color);
 }
-
 
 .page-layout {
   display: grid;
@@ -219,7 +257,6 @@ a:hover {
   }
 }
 
-
 footer {
   background-color: #222; 
   color: white;           
@@ -243,7 +280,6 @@ footer {
 }
 
 /* Створення Spinner */
-
 .loader-container {
   display: flex;
   flex-direction: column;

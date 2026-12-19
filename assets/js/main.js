@@ -77,7 +77,89 @@ async function fetchProducts() {
   }
 }
 
-let cart = [];
+const themeToggleBtn = document.getElementById('themeToggleBtn');
+const THEME_STORAGE_KEY = 'techshop_theme';
+
+// 1. Функція встановлення та синхронізації теми
+function applyTheme(themeName) {
+  const themeIcon = themeToggleBtn?.querySelector('.theme-icon');
+  const themeText = themeToggleBtn?.querySelector('.theme-text');
+
+  if (themeName === 'dark') {
+    document.body.classList.add('dark-theme');
+    if (themeIcon) themeIcon.textContent = '☀️';
+    if (themeText) themeText.textContent = 'Світла тема';
+  } else {
+    document.body.classList.remove('dark-theme');
+    if (themeIcon) themeIcon.textContent = '🌙';
+    if (themeText) themeText.textContent = 'Темна тема';
+  }
+}
+
+// 2. Ініціалізація теми при старті сторінки (перевірка сховища та системних налаштувань ОС)
+function initTheme() {
+  const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+
+  if (savedTheme) {
+    // Якщо користувач уже вибирав тему раніше — застосовуємо її
+    applyTheme(savedTheme);
+  } else {
+    // Якщо вибору немає — перевіряємо системне налаштування темної теми в ОС користувача
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    applyTheme(prefersDark ? 'dark' : 'light');
+  }
+}
+
+// 3. Обробник кліку на перемикач
+if (themeToggleBtn) {
+  themeToggleBtn.addEventListener('click', () => {
+    const isCurrentlyDark = document.body.classList.contains('dark-theme');
+    const newTheme = isCurrentlyDark ? 'light' : 'dark';
+
+    applyTheme(newTheme);
+    // Зберігаємо вибір у localStorage для довготривалої пам'яті
+    localStorage.setItem(THEME_STORAGE_KEY, newTheme);
+  });
+}
+
+// Викликаємо ініціалізацію теми на початку роботи
+initTheme();
+
+const CART_STORAGE_KEY = 'techshop_cart';
+
+// 1. Безпечне зчитування кошика з localStorage із захистом від пошкодженого JSON
+function loadCartFromStorage() {
+  const rawData = localStorage.getItem(CART_STORAGE_KEY);
+  if (!rawData) {
+    return []; // якщо сховище порожнє — повертаємо чистий масив
+  }
+
+  try {
+    const parsedCart = JSON.parse(rawData);
+    // Переконуємося, що в сховищі дійсно зберігся масив, а не довільний об'єкт чи примітив
+    if (Array.isArray(parsedCart)) {
+      return parsedCart;
+    }
+    return [];
+  } catch (error) {
+    console.error('Помилка парсингу кошика з localStorage:', error);
+    // У разі пошкодження формату безпечно очищаємо некоректний запис
+    localStorage.removeItem(CART_STORAGE_KEY);
+    return [];
+  }
+}
+
+// 2. Серіалізація та запис актуального масиву cart у сховище
+function saveCartToStorage() {
+  try {
+    const serializedData = JSON.stringify(cart);
+    localStorage.setItem(CART_STORAGE_KEY, serializedData);
+  } catch (error) {
+    console.error('Помилка збереження кошика у Web Storage:', error);
+  }
+}
+
+let cart = loadCartFromStorage();
 let globalStoreProducts = [];
 
 //обробка
@@ -100,7 +182,6 @@ function updateUI() {
   console.log("Загальна сума:", calculateTotal(), "$");
 
   renderCartItems();
-
 }
 
 function calculateTotal() {
@@ -203,6 +284,7 @@ function addToCart(product) {
     cart.push({ ...product, quantity: 1 });
   }
 
+  saveCartToStorage();
   updateUI(); // Викликаємо оновлення екрану
 }
 
@@ -219,7 +301,6 @@ function fetchProducts() {
     }, 1500); // 1.5 секунди затримки
   });
 }*/
-
 
 const cartButton = document.querySelector(".btn-cart"); // Ваша кнопка в Header з SVG (ПР №7)
 const cartOverlay = document.getElementById("cartOverlay");
@@ -246,6 +327,111 @@ cartOverlay.addEventListener("click", (event) => {
     closeCartModal();
   }
 });
+
+// 3. Оновлення функції зміни кількості (changeQuantity):
+function changeCartQuantity(productId, delta) {
+  const itemIndex = cart.findIndex(item => item.id === Number(productId));
+  if (itemIndex === -1) return;
+
+  cart[itemIndex].quantity += delta;
+
+  // Якщо кількість впала до 0 або менше — видаляємо позицію з кошика
+  if (cart[itemIndex].quantity <= 0) {
+    cart.splice(itemIndex, 1);
+  }
+
+  // Синхронізуємо зі сховищем та оновлюємо екран
+  saveCartToStorage();
+  updateCartSummary();
+  if (typeof renderCartItems === 'function') {
+    renderCartItems();
+  }
+}
+
+// 4. Оновлення функції повного очищення кошика (clearCart):
+function clearCart() {
+  cart = [];
+  // Очищаємо запис кошика з localStorage
+  localStorage.removeItem(CART_STORAGE_KEY);
+  updateCartSummary();
+  if (typeof renderCartItems === 'function') {
+    renderCartItems();
+  }
+}
+
+const FAVORITES_STORAGE_KEY = 'techshop_favorites';
+
+// 1. Завантаження масиву ID улюблених товарів
+function loadFavoritesFromStorage() {
+  try {
+    const rawData = localStorage.getItem(FAVORITES_STORAGE_KEY);
+    return rawData ? JSON.parse(rawData) : [];
+  } catch (error) {
+    console.error('Помилка завантаження Favorites:', error);
+    return [];
+  }
+}
+
+// Глобальний масив збережених ID улюблених товарів:
+let favoriteProductIds = loadFavoritesFromStorage();
+
+// 2. Збереження масиву ID у сховище
+function saveFavoritesToStorage() {
+  localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(favoriteProductIds));
+}
+
+// 3. Функція візуального відображення зони улюбленого
+function renderFavoritesZone() {
+  const favoritesZone = document.getElementById('favoritesZone');
+  if (!favoritesZone) return;
+
+  if (favoriteProductIds.length === 0) {
+    favoritesZone.innerHTML = '<p class="empty-fav">Перетягніть сюди товари в Улюблене</p>';
+    return;
+  }
+
+  // Знаходимо повні об'єкти товарів із завантаженого каталогу
+  const favoriteItems = globalStoreProducts.filter(product => favoriteProductIds.includes(product.id));
+
+  favoritesZone.innerHTML = `
+    <h4>Обрані товари (${favoriteItems.length}):</h4>
+    <div class="fav-chips" style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px;">
+      ${favoriteItems.map(item => `
+        <span class="fav-chip" style="background: var(--bg-primary); border: 1px solid var(--border-color); padding: 4px 10px; border-radius: 20px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px;">
+          ${item.title.substring(0, 18)}...
+          <button class="btn-remove-fav" data-id="${item.id}" style="border:none; background:none; cursor:pointer; color:red;">×</button>
+        </span>
+      `).join('')}
+    </div>
+  `;
+}
+
+// 4. Оновлення обробника події Drop з ЛР №14:
+const favoritesZone = document.getElementById('favoritesZone');
+if (favoritesZone) {
+  favoritesZone.addEventListener('dragover', (event) => event.preventDefault());
+
+  favoritesZone.addEventListener('drop', (event) => {
+    event.preventDefault();
+    const productId = Number(event.dataTransfer.getData('text/plain'));
+
+    if (productId && !favoriteProductIds.includes(productId)) {
+      favoriteProductIds.push(productId);
+      saveFavoritesToStorage();
+      renderFavoritesZone();
+    }
+  });
+
+  // Видалення товару з улюбленого за кліком на хрестик (делегування)
+  favoritesZone.addEventListener('click', (event) => {
+    if (event.target.classList.contains('btn-remove-fav')) {
+      const idToRemove = Number(event.target.dataset.id);
+      favoriteProductIds = favoriteProductIds.filter(id => id !== idToRemove);
+      saveFavoritesToStorage();
+      renderFavoritesZone();
+    }
+  });
+}
 
 //------------ LOADER ----------------
 async function initShop() {
@@ -437,11 +623,80 @@ function completeCheckoutProcess(name, phone, email, promo) {
   updateCartSummary();
   orderForm.reset();
 
+  sessionStorage.removeItem(DRAFT_ORDER_KEY);
+
   // Закриваємо модальне вікно кошика (якщо визначена функція з ЛР №12)
   if (typeof closeCartModal === 'function') {
     closeCartModal();
   }
 }
+
+const DRAFT_ORDER_KEY = 'techshop_order_draft';
+
+// 1. Функція збереження поточного стану полів форми у sessionStorage
+function saveOrderFormDraft() {
+  if (!orderForm) return;
+
+  const draftData = {
+    clientName: document.getElementById('clientName')?.value || '',
+    clientPhone: document.getElementById('clientPhone')?.value || '',
+    clientEmail: document.getElementById('clientEmail')?.value || '',
+    orderPromo: document.getElementById('orderPromo')?.value || ''
+  };
+
+  sessionStorage.setItem(DRAFT_ORDER_KEY, JSON.stringify(draftData));
+}
+
+// 2. Функція відновлення полів форми з sessionStorage при відкритті
+function restoreOrderFormDraft() {
+  const rawDraft = sessionStorage.getItem(DRAFT_ORDER_KEY);
+  if (!rawDraft || !orderForm) return;
+
+  try {
+    const draft = JSON.parse(rawDraft);
+
+    if (draft.clientName) document.getElementById('clientName').value = draft.clientName;
+    if (draft.clientPhone) document.getElementById('clientPhone').value = draft.clientPhone;
+    if (draft.clientEmail) document.getElementById('clientEmail').value = draft.clientEmail;
+    if (draft.orderPromo) document.getElementById('orderPromo').value = draft.orderPromo;
+  } catch (error) {
+    console.error('Помилка відновлення чернетки замовлення:', error);
+  }
+}
+
+// 3. Відстеження введення даних користувачем у формі (подія input з делегуванням)
+if (orderForm) {
+  orderForm.addEventListener('input', () => {
+    // Автоматично записуємо кожну зміну в sessionStorage
+    saveOrderFormDraft();
+  });
+}
+
+// Слухач синхронізації між паралельними вкладками одного браузера
+window.addEventListener('storage', (event) => {
+  // 1. Якщо змінився стан кошика в іншій вкладці:
+  if (event.key === CART_STORAGE_KEY) {
+    console.log('Виявлено зміну кошика в сусідній вкладці!');
+    // Перечитуємо масив кошика з оновленого localStorage
+    cart = loadCartFromStorage();
+    // Оновлюємо бейдж та суму у поточному вікні
+    updateCartSummary();
+    if (typeof renderCartItems === 'function') {
+      renderCartItems();
+    }
+  }
+
+  // 2. Якщо користувач перемкнув тему в сусідній вкладці:
+  if (event.key === THEME_STORAGE_KEY) {
+    applyTheme(event.newValue || 'light');
+  }
+
+  // 3. Якщо змінився список "Улюблене":
+  if (event.key === FAVORITES_STORAGE_KEY) {
+    favoriteProductIds = loadFavoritesFromStorage();
+    renderFavoritesZone();
+  }
+});
 
 /* СТАРИЙ КОД --------------------
 Використовуємо .map() щоб перетворити масив об'єктів на масив HTML-рядків

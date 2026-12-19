@@ -31,6 +31,12 @@
     </nav>
 
     <div class="user-actions">
+
+        <!-- Кнопка перемикання теми оформлення -->
+         <button id="themeToggleBtn" class="btn btn-theme" aria-label="Перемкнути тему">
+        <span class="theme-icon">🌙</span>
+        <span class="theme-text">Темна тема</span></button>
+
         <button class="btn btn-cart">
             <svg width="24" height="24" viewBox="0 0 24 24">
                 <circle cx="16.5" cy="18.5" r="1.5"/>
@@ -70,7 +76,9 @@
 
     <section class="products-content">
         
-        <div class="products-section">
+        <div id="favoritesZone" class="favorites-zone"></div>
+
+        <div class="products-section">  
             <h2>Новинки 2026</h2>
 
             <div class="loader-container" id="loader">
