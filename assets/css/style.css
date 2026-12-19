@@ -1,4 +1,4 @@
-- {
+* {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
@@ -12,6 +12,9 @@
   --text-muted: #6c757d;
   --border-color: #dee2e6;
   --accent-color: #007bff;
+  --primary-color: #2563eb;
+  --primary-hover: #1d4ed8;
+  --font-main: "Inter", sans-serif;
   --modal-bg: rgba(0, 0, 0, 0.6);
 }
 
@@ -23,13 +26,18 @@ body.dark-theme {
   --text-muted: #adb5bd;
   --border-color: #343a40;
   --accent-color: #339af0;
+  --primary-color: #339af0;
+  --primary-hover: #228be6;
   --modal-bg: rgba(0, 0, 0, 0.85);
 }
 
 /* Застосування змінних до базових елементів магазину */
 body {
+  font-family: var(--font-main);
   background-color: var(--bg-primary);
   color: var(--text-main);
+  line-height: 1.6;
+  font-size: 16px;
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
@@ -52,14 +60,7 @@ body {
   border-radius: 6px;
   cursor: pointer;
   font-size: 14px;
-}
-
-body {
-  font-family: var(--font-main);
-  background-color: var(--bg-color);
-  color: var(--text-dark);
-  line-height: 1.6;
-  font-size: 16px;
+  white-space: nowrap;
 }
 
 h1, h2, h3 {
@@ -114,6 +115,13 @@ a:hover {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  white-space: nowrap;
+}
+
+.user-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .hero {
@@ -141,7 +149,7 @@ a:hover {
   justify-content: space-between;
   align-items: center;
   padding: 1rem 5%;
-  background-color: var(--bg-color);
+  background-color: var(--bg-card);
   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
   position: relative;
 }
@@ -162,17 +170,19 @@ a:hover {
   gap: 2rem;
 }
 
-.products-card {
+.product-card {
   display: flex;
   flex-direction: column;
-  position: relative; 
+  position: relative;
+  padding: 1rem;
+  border-radius: 8px;
 }
 
 .product-footer {
   display: flex;
-  justify-content: space-between; 
-  align-items: center;            
-  margin-top: auto;               
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
   padding-top: 1rem;
 }
 
@@ -188,12 +198,12 @@ a:hover {
 }
 
 .badge-new {
-  background-color: rgba(37, 99, 235, 0.1); 
+  background-color: rgba(37, 99, 235, 0.1);
   color: var(--primary-color);
 }
 
 .badge-hot {
-  background-color: rgba(245, 158, 11, 0.1); 
+  background-color: rgba(245, 158, 11, 0.1);
   color: var(--accent-color);
 }
 
@@ -205,32 +215,37 @@ a:hover {
 }
 
 .sidebar {
-  background-color: #f9fafb; 
-  border: 1px solid #e5e7eb;  
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
   padding: 1.5rem;
   border-radius: 12px;
   height: fit-content;
 }
 
+.sidebar ul {
+  list-style: none;
+  padding-left: 0;
+}
+
 .sidebar h3 {
   font-size: 1.1rem;
-  color: var(--text-dark);
+  color: var(--text-main);
   border-bottom: 2px solid var(--primary-color);
   padding-bottom: 4px;
   margin-bottom: 10px;
 }
 
 .menu-toggle {
-  display: none;      
-  background: none;   
-  border: none;       
-  outline: none;      
+  display: none;
+  background: none;
+  border: none;
+  outline: none;
   cursor: pointer;
-  padding: 0;         
+  padding: 0;
 }
 
 .menu-toggle svg rect {
-  fill: black;
+  fill: var(--text-main);
 }
 
 @media screen and (max-width: 768px) {
@@ -239,12 +254,12 @@ a:hover {
   }
 
   .menu-toggle {
-    display: flex;       
-    align-items: center; 
+    display: flex;
+    align-items: center;
   }
 
   .main-nav ul {
-    display: none; 
+    display: none;
   }
 
   .page-layout {
@@ -258,11 +273,11 @@ a:hover {
 }
 
 footer {
-  background-color: #222; 
-  color: white;           
-  padding: 30px 10px;     
-  text-align: center;     
-  margin-top: 50px;       
+  background-color: #222;
+  color: white;
+  padding: 30px 10px;
+  text-align: center;
+  margin-top: 50px;
 }
 
 .social-links {
@@ -270,7 +285,7 @@ footer {
   padding: 0;
   display: flex;
   justify-content: center;
-  gap: 15px; 
+  gap: 15px;
   margin: 15px 0;
 }
 
@@ -306,13 +321,14 @@ footer {
 /* Клас для приховування */
 .hidden {
   display: none !important;
+  opacity: 0;
 }
 
 /* ------------------ Модальне вікно --------------- */
 .modal-header {
   display: flex;
-  justify-content: space-between; /* Заголовок ліворуч, хрестик праворуч */
-  align-items: center;          /* По центру по вертикалі */
+  justify-content: space-between;
+  align-items: center;
   margin-bottom: 1rem;
 }
 
@@ -322,21 +338,21 @@ footer {
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(0, 0, 0, 0.5); /* Напівпрозорий чорний */
+  background-color: var(--modal-bg);
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 1000; /* Вікно поверх усього іншого на сторінці */
+  z-index: 1000;
   transition: opacity 0.3s ease;
 }
 .modal-window {
-  background: #fff;
+  background: var(--bg-card);
   padding: 2rem;
   border-radius: 8px;
   width: 90%;
   max-width: 500px;
   max-height: 80vh;
-  overflow-y: auto; /* Дозволяємо скролити список всередині вікна, якщо багато товарів */
+  overflow-y: auto;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
 }
 .close-btn {
@@ -345,16 +361,89 @@ footer {
   font-size: 1.8rem;
   line-height: 1;
   cursor: pointer;
-}
-
-/* Утиліта приховування, якщо ви ще не створили її в ПР №11 */
-.hidden {
-  display: none !important;
-  opacity: 0;
+  color: var(--text-main);
 }
 
 .product-card img {
   width: 100%;
   height: 200px;
   object-fit: contain;
+}
+
+/* ===== ЛР №17: панель керування каталогом ===== */
+.catalog-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin: 20px 0 8px;
+}
+
+.toolbar-control {
+  padding: 10px 12px;
+  min-width: 200px;
+  background-color: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+#searchInput {
+  flex: 1 1 260px;
+}
+
+.btn-secondary {
+  padding: 10px 14px;
+  background-color: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.catalog-info {
+  margin: 0 0 16px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+/* ===== ЛР №17: пагінація ===== */
+.pagination {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 28px 0;
+}
+
+.pagination:empty {
+  display: none;
+}
+
+.page-btn {
+  min-width: 40px;
+  padding: 8px 12px;
+  background-color: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.page-btn:hover:not(:disabled) {
+  border-color: var(--accent-color);
+}
+
+.page-btn.is-active {
+  background-color: var(--accent-color);
+  border-color: var(--accent-color);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.page-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
