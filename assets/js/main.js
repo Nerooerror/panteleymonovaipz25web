@@ -176,6 +176,29 @@ const MAX_QUERY_LENGTH = 50;
 
 let catalogState = { ...CATALOG_DEFAULTS };
 
+// ===================== ЛР №18: імутабельне оновлення кошика =====================
+function toCartItemSnapshot(product) {
+  const { description, rating, ...cleanFields } = product;
+  return {
+    ...cleanFields,
+    quantity: 1
+  };
+}
+
+function updateCartQuantityImmutable(currentCart, productId, delta) {
+  return currentCart
+    .map((item) => {
+      if (item.id !== productId) {
+        return item;
+      }
+      return {
+        ...item,
+        quantity: item.quantity + delta
+      };
+    })
+    .filter((item) => item.quantity > 0);
+}
+
 const categorySelect = document.getElementById('categorySelect');
 const sortSelect = document.getElementById('sortSelect');
 const resetFiltersBtn = document.getElementById('resetFiltersBtn');
@@ -771,6 +794,7 @@ container.addEventListener("click", (event) => {
 // ------  ФОРМА  --------
 const orderForm = document.getElementById('checkoutOrderForm');
 
+/*
 if (orderForm) {
   orderForm.addEventListener('submit', (event) => {
     // 1. Зупиняємо дефолтне перезавантаження браузера
@@ -894,6 +918,7 @@ function completeCheckoutProcess(name, phone, email, promo) {
     closeCartModal();
   }
 }
+*/
 
 const DRAFT_ORDER_KEY = 'techshop_order_draft';
 
@@ -986,23 +1011,59 @@ if (shareLinkBtn) {
 
     setTimeout(() => {
       shareLinkBtn.textContent = originalText;
-    }, 2000);
+    }, 1800);
   });
 }
 
-/* СТАРИЙ КОД --------------------
-Використовуємо .map() щоб перетворити масив об'єктів на масив HTML-рядків
-const htmlString = products.map((product) => {
-    return `
-        <article class="product-card">
-            <img src="${product.image}" alt="${product.title}">
-            <h3>${product.title}</h3>
-            <p class="price">${product.price} грн</p>
-            <button class="btn btn-buy" data-id="${product.id}">Купити</button>
-        </article>
-    `;
-  })
-  .join(""); // Об'єднуємо масив рядків в ОДИН великий текст
+// ===================== ЛР №18: інтеграція сервісу замовлення =====================
+const orderService = new OrderProcessingService();
+const dtoPreviewOutput = document.getElementById('dtoPreviewOutput');
+const checkoutForm = document.getElementById('checkoutOrderForm');
 
-// Вставляємо згенерований текст на сторінку
-container.innerHTML = htmlString; */
+if (checkoutForm) {
+  checkoutForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+
+    const formData = Object.fromEntries(new FormData(checkoutForm).entries());
+
+    try {
+      const orderDTO = orderService.buildOrderDTO(formData, cart);
+      window.lastOrderDTO = orderDTO;
+      
+      const requestConfig = orderService.prepareRequestPayload(orderDTO);
+      const formattedJson = JSON.stringify(orderDTO, null, 2);
+
+      console.log('ЛР №18 — Заморожений DTO:', orderDTO);
+      console.log('ЛР №18 — Payload для fetch():', requestConfig);
+
+      if (dtoPreviewOutput) {
+        dtoPreviewOutput.textContent = formattedJson;
+      }
+
+      const mockServerResponse = {
+        success: true,
+        status: 201,
+        data: {
+          order_id: `ORD-${Date.now()}`,
+          created_at: new Date().toISOString()
+        }
+      };
+
+      const result = orderService.parseServerResponse(mockServerResponse);
+
+      if (result.success) {
+        alert(result.confirmationMessage);
+        cart = [];
+        saveCartToStorage();
+        updateCartSummary();
+        sessionStorage.removeItem('checkoutDraft');
+        checkoutForm.reset();
+      } else {
+        alert(result.error);
+      }
+    } catch (error) {
+      console.error('Помилка підготовки замовлення:', error.message);
+      alert(error.message);
+    }
+  });
+}
