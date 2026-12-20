@@ -192,3 +192,6 @@ class OrderProcessingService {
     };
   }
 }
+
+window.OrderProcessingService = OrderProcessingService;
+window.orderService = new OrderProcessingService();
